@@ -503,17 +503,19 @@ aria-labelledby="ebookBannerTitle">
     <strong>발간 제2호 소개판</strong>
     글로벌 AI 허브 업무 지원 종합계획서
   </a>
+  <a class="ebook-item" id="public-issue-03" href="ebooks/issue-03/">
+    <strong>발간 제3호</strong>
+    유치를 넘어, 세계적인 AI 컴퓨팅 응용산업의 메카로
+  </a>
 </div>
 <script src="ebooks/intro-catalog.js"></script>
 <script>
 function renderPublicIntros(books) {
   const shelf = document.getElementById("public-intro-books");
+  const issueThree = document.getElementById("public-issue-03");
   shelf.replaceChildren();
-  if (!books.length) {
-    shelf.textContent = "현재 공개 중인 소개판이 없습니다.";
-    return;
-  }
   for (const book of books) {
+    if (book.id === "issue-03") continue;
     const link = document.createElement("a");
     link.className = "ebook-item";
     link.href = "ebooks/intro.html?book=" + encodeURIComponent(book.id);
@@ -522,6 +524,7 @@ function renderPublicIntros(books) {
     link.append(issue, document.createTextNode(book.title));
     shelf.append(link);
   }
+  shelf.append(issueThree);
 }
 if (typeof IntroCatalog !== "undefined") {
   IntroCatalog.load().then(renderPublicIntros).catch(error => console.warn(error));
@@ -814,6 +817,7 @@ async function updateRetryButton() {
 
   /* 관리자 권한 확인 */
 
+  button.hidden = true;
   const isAdmin =
     await checkBoardAdmin();
 
