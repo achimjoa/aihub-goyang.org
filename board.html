@@ -507,12 +507,17 @@ aria-labelledby="ebookBannerTitle">
     <strong>발간 제3호</strong>
     유치를 넘어, 세계적인 AI 컴퓨팅 응용산업의 메카로
   </a>
+  <a class="ebook-item" id="public-humanistan" href="ebooks/humanistan/">
+    <strong>홍영표 장편소설</strong>
+    글로벌 AI for SDGs 휴머니스탄
+  </a>
 </div>
 <script src="ebooks/intro-catalog.js"></script>
 <script>
 function renderPublicIntros(books) {
   const shelf = document.getElementById("public-intro-books");
   const issueThree = document.getElementById("public-issue-03");
+  const humanistan = document.getElementById("public-humanistan");
   shelf.replaceChildren();
   for (const book of books) {
     if (book.id === "issue-03") continue;
@@ -525,6 +530,7 @@ function renderPublicIntros(books) {
     shelf.append(link);
   }
   shelf.append(issueThree);
+  if (humanistan) shelf.append(humanistan);
 }
 if (typeof IntroCatalog !== "undefined") {
   IntroCatalog.load().then(renderPublicIntros).catch(error => console.warn(error));

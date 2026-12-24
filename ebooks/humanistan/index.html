@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>글로벌 AI for SDGs 휴머니스탄 | 홍영표 장편소설</title>
+<style>html,body{margin:0;min-height:100%;background:#233945;color:#fff4e1;font:16px system-ui,-apple-system,sans-serif}main{max-width:600px;margin:15vh auto;padding:24px;text-align:center}small{color:#d6ac72}h1{font-size:clamp(24px,5vw,38px)}progress{width:100%;height:12px;accent-color:#d6ac72}a,button{color:#233945;background:#d6ac72;border:0;border-radius:7px;padding:10px 15px;font:inherit;text-decoration:none;cursor:pointer}p{line-height:1.6}</style></head>
+<body><main><small>홍영표 장편소설</small><h1>글로벌 AI for SDGs 휴머니스탄</h1><p id="status" role="status">전자책을 불러오는 중입니다.</p><progress id="progress" max="23457434" value="0"></progress><p><a href="/board.html">전자책 도서관</a></p><button id="retry" hidden>다시 열기</button></main>
+<noscript>전자책 열람에는 자바스크립트가 필요합니다.</noscript>
+<script>
+(async()=>{
+ const parts=[{"path":"data/part-01.txt","size":8000593},{"path":"data/part-02.txt","size":8000000},{"path":"data/part-03.txt","size":7456841}], expected="e0d7cea271faa088635a0d309c76e74a434363ee97becf3feefe7d79175680eb", total=23457434, status=document.getElementById("status"), progress=document.getElementById("progress");
+ const retry=document.getElementById("retry");retry.onclick=()=>location.reload();
+ let received=0;
+ try{
+   const chunks=await Promise.all(parts.map(async p=>{
+     const r=await fetch(p.path+"?v="+expected.slice(0,12),{cache:"force-cache"});
+     if(!r.ok)throw Error("파일을 가져올 수 없습니다: "+p.path);
+     const a=new Uint8Array(await r.arrayBuffer());
+     if(a.byteLength!==p.size)throw Error("파일 크기가 일치하지 않습니다.");
+     received+=a.byteLength;progress.value=received;
+     status.textContent="전자책을 불러오는 중입니다. "+Math.round(received/total*100)+"%";
+     return a;
+   }));
+   const bytes=new Uint8Array(total);let offset=0;
+   for(const a of chunks){bytes.set(a,offset);offset+=a.byteLength}
+   if(offset!==total)throw Error("전자책 데이터가 완전하지 않습니다.");
+   if(!globalThis.crypto?.subtle)throw Error("보안 연결(HTTPS)에서 다시 열어 주세요.");
+   const digest=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)),b=>b.toString(16).padStart(2,"0")).join("");
+   if(digest!==expected)throw Error("전자책 무결성 검증에 실패했습니다.");
+   const book=new TextDecoder("utf-8",{fatal:true}).decode(bytes);
+   const marker='$("download").href=location.href.split("#")[0]';
+   if(book.split(marker).length!==2)throw Error("전자책 다운로드 연결을 확인할 수 없습니다.");
+   // The download Blob is byte-for-byte identical to the approved standalone HTML.
+   const localURL=URL.createObjectURL(new Blob([bytes],{type:"text/html;charset=utf-8"}));
+   // Render the original reader in this same document, changing only the online download link.
+   const online=book.replace(marker,'$("download").href='+JSON.stringify(localURL));
+   document.open();document.write(online);document.close();
+ }catch(e){status.textContent="전자책을 불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요.";progress.hidden=true;retry.hidden=false;console.error(e)}
+})();
+</script>
+</body></html>
