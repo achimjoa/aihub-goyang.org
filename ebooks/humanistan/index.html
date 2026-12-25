@@ -31,7 +31,16 @@
    // The download Blob is byte-for-byte identical to the approved standalone HTML.
    const localURL=URL.createObjectURL(new Blob([bytes],{type:"text/html;charset=utf-8"}));
    // Render the original reader in this same document, changing only the online download link.
-   const online=book.replace(marker,'$("download").href='+JSON.stringify(localURL));
+   const once=(source,needle,replacement)=>{if(source.split(needle).length!==2)throw Error("전자책 확장 연결을 확인할 수 없습니다.");return source.replace(needle,replacement)};
+   let online=once(book,marker,'$("download").href='+JSON.stringify(localURL));
+   // Online only: allow the same-origin player CSS, script and MP3 streaming.
+   online=once(online,"script-src 'unsafe-inline'; style-src 'unsafe-inline';","script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; media-src 'self';");
+   online=once(online,"</head>",'<link rel="stylesheet" href="multimodal.css?v=346572e481d3"></head>');
+   online=once(online,"i=Math.max(1,Math.min(total,Math.round(Number(i)||1)));","i=Math.max(1,Math.min(total,Math.round(Number(i)||1)));");
+   online=once(online,"index=i;controls();","index=i;controls();document.dispatchEvent(new CustomEvent('humanistan:pagechange',{detail:{page:i}}));");
+   online=once(online,"openPage(1,false)","window.humanistanReader={getPage:()=>index,openPage:(i)=>openPage(i)};openPage(1,false)");
+   online=once(online,"</bo"+"dy>",'<scr'+'ipt src="multimodal.js?v=346572e481d3"></scr'+'ipt></bo'+'dy>');
+
    document.open();document.write(online);document.close();
  }catch(e){status.textContent="전자책을 불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요.";progress.hidden=true;retry.hidden=false;console.error(e)}
 })();
